@@ -30,7 +30,7 @@ Config.Recoil = {
     classes = {
         pistol  = { crosshair = 'gunny_ticks',    idle = 0.35, perShot = 0.3,   max = 1.5,  recovery = 1.6,  kick = 1.5 },
         smg     = { crosshair = 'gunny_quarters', idle = 0.45, perShot = 0.15,  max = 2.0,  recovery = 2.25, kick = 1.25 },
-        rifle   = { crosshair = 'gunny_ring',     idle = 0.25, perShot = 0.225, max = 2.25, recovery = 1.4,  kick = 1.5 },
+        rifle   = { crosshair = 'gunny_ring',     idle = 0.12, perShot = 0.11,  max = 2.25, recovery = 1.4,  kick = 1.5 },
         lmg     = { crosshair = 'gunny_quarters', idle = 0.6,  perShot = 0.14,  max = 2.75, recovery = 1.0,  kick = 1.5 },
         shotgun = { crosshair = 'gunny_brackets', idle = 1.2,  perShot = 0.45,  max = 2.5,  recovery = 0.9,  kick = 1.5 },
         sniper  = { crosshair = 'dot',            idle = 0,    perShot = 0,     max = 0,    recovery = 0,    kick = 1 },
