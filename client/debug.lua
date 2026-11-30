@@ -186,30 +186,27 @@ local function drawFrame(now)
         line('~g~no ammo jumps~s~')
     end
 
-    -- RECOIL (client/recoil.lua): the spread now, and how far each of the last shots landed off the aim line against
-    -- the spread it was fired at. A shot lands anywhere inside its spread, so over a dozen shots the farthest should
-    -- come close to it: well past it, Config.Recoil.gameScale is too high; never near, too low.
+    -- RECOIL (client/recoil.lua): the crosshair's spread now, and the check: how far each of the last shots landed off
+    -- the aim line against the crosshair it was fired with, red when past it. Now and then one just past the edge is
+    -- the check finding it; many, far past, means it is still learning that cell (its first five shots).
     y = y + lh * 0.4
     local rd = GunnyRecoilDebug   -- client/recoil.lua
     if rd.class then
-        line(('~y~RECOIL~s~  %s   spread ~c~%.2f deg~s~'):format(rd.class, rd.spread))
-        local landed, most = {}, nil
+        line(('~y~RECOIL~s~  %s   crosshair ~c~%.2f deg~s~   %s gain ~c~%.2f~s~')
+            :format(rd.class, rd.spread, rd.cell or '-', rd.gain or 1))
+        local landed, past, worst = {}, 0, 0
         for _, st in ipairs(rd.strays) do
-            landed[#landed + 1] = ('%.2f/%.2f'):format(st.angle, st.spread)
-            if st.spread > 0.05 then
-                local ratio = st.angle / st.spread
-                if not most or ratio > most then most = ratio end
-            end
+            local ratio = st.angle / math.max(st.spread, 0.01)
+            if ratio > 1 then past = past + 1 end
+            if ratio > worst then worst = ratio end
+            landed[#landed + 1] = ('%s%.2f/%.2f~s~'):format(ratio > 1 and '~r~' or '', st.angle, st.spread)
         end
         if #landed > 0 then
-            line('  landed / spread  ' .. table.concat(landed, '  '), 0.28)
-            if most then
-                local scale = tonumber(Config.Recoil and Config.Recoil.gameScale) or 1
-                line(('  farthest ~c~%.2f~s~ of its spread: gameScale %.2f, these shots suggest ~c~%.2f~s~')
-                    :format(most, scale, scale / math.max(most, 0.01)), 0.28)
-            end
+            line('  landed / crosshair  ' .. table.concat(landed, '  '), 0.28)
+            line(('  past the crosshair %s%d of %d~s~, the farthest at %.2f of it')
+                :format(past > #landed * 0.25 and '~r~' or '~g~', past, #landed, worst), 0.28)
         else
-            line('  ~w~fire at a wall 10 m or more away to measure~s~', 0.28)
+            line('  ~w~fire at something 5 m or more away to check~s~', 0.28)
         end
     else
         line('~y~RECOIL~s~  ~w~GTA\'s own aim (pinpoint, or a gun it leaves alone)~s~', 0.28)
