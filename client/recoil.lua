@@ -1,14 +1,17 @@
--- whip_gunny — RECOIL: where a shot lands, the view's kick, and the crosshair that shows it
+-- whip_gunny — RECOIL: where a shot lands, the camera's kick, and the crosshair that shows it
 --
 -- Config.Recoil.mode 'advanced', gunny's default. Every gun has a SPREAD, an angle round the aim line, and GTA lands
 -- each shot somewhere inside it. Each shot opens it (perShot, up to max) and it settles back once the trigger rests
 -- (recovery), so a tapped rifle stays tight and a held one goes wide. Walking, running, crouching, first person and a
--- seat scale it, and a shotgun's grows with the distance to what it points at. Each shot on foot also lifts the view a
--- little (kick); the view settles back after, unless the player moved it up or down meanwhile, which takes over.
+-- seat scale it, and a shotgun's grows with the distance to what it points at.
 --
 -- The game takes the spread through SetWeaponAccuracySpread (FiveM's own native), for the gun in the hand. That number
 -- is the gun's for everyone on this game, NPCs too, so the gun's own goes back when it is put away and when gunny
 -- stops. gameScale turns gunny's degrees into GTA's number; Gunny Debug shows how far each shot really landed.
+--
+-- The KICK is GTA's own: every gun jolts the camera on each shot and brings it back by itself. `kick` scales that jolt
+-- for the gun in the hand (SetWeaponRecoilShakeAmplitude), and its own goes back the same way the spread's does. Gunny
+-- never moves the camera itself: reading the aim camera's pitch and setting it back plus a little ran away upwards.
 --
 -- whip_core draws the crosshair (RegisterCrosshair): gunny registers its four, asks for the gun's kind's while the gun
 -- is drawn, and opens it to the same spread, so a shot lands inside what the player sees. 'dot', or crosshairs =
@@ -33,10 +36,6 @@ local CROSSHAIRS = {
 }
 
 local RECOVER_AFTER = 100     -- ms after a shot before the spread starts to settle
-local SETTLE_AFTER  = 150     -- ms after a shot before the view settles back
-local SETTLE_TAU    = 0.18    -- s: how quickly it does
-local KICK_RATE     = 30      -- the share of a kick given a second: most of it within three frames
-local LOOK_MOVED    = 0.05    -- the player's own up or down look past this takes over from the settle
 local SET_STEP      = 0.02    -- degrees: the game is told the spread only when it has moved this far
 local SENT_STEP     = 0.01    -- degrees: the same for the crosshair
 local PROBE_EVERY   = 4       -- frames between a shotgun's distance probes
@@ -46,6 +45,7 @@ local STRAYS_KEPT   = 12
 
 local crosshairsOk = false    -- whip_core took gunny's crosshairs (an older whip_core has none)
 local stock = {}              -- [hash] = the gun's own spread, before gunny changed it
+local stockShake = {}         -- [hash] = the gun's own camera jolt, the same
 local gun = nil               -- the drawn gun's recoil, while mode is 'advanced' and it has a kind
 
 --- Gunny Debug's view (client/debug.lua): the kind and spread now, and how far the last shots really landed off the
@@ -145,39 +145,14 @@ local function probe(g, ped)
 end
 
 -- ============================================
--- THE KICK
--- ============================================
-
---- A shot's kick goes on over a few frames; once firing rests, the view settles back by what it climbed. The player's
---- own up or down look at any point takes over: what they pulled is theirs, and nothing is settled for them.
-local function kickFrame(g, now, dt)
-    if math.abs(GetDisabledControlNormal(0, 2)) > LOOK_MOVED then g.climbed = 0 end   -- INPUT_LOOK_UD
-    if g.pending > 0.001 then
-        local step = g.pending * math.min(1, dt * KICK_RATE)
-        g.pending = g.pending - step
-        g.climbed = g.climbed + step
-        SetGameplayCamRelativePitch(GetGameplayCamRelativePitch() + step, 1.0)
-    elseif g.climbed > 0.001 and now - g.lastShot > SETTLE_AFTER then
-        local step = g.climbed * (1 - math.exp(-dt / SETTLE_TAU))
-        g.climbed = g.climbed - step
-        SetGameplayCamRelativePitch(GetGameplayCamRelativePitch() - step, 1.0)
-    end
-end
-
--- ============================================
 -- A SHOT
 -- ============================================
 
-local function onShot(g, ped, now, s)
+local function onShot(g, now)
     local p = g.prof
     local idle, max = n(p.idle), n(p.max)
     g.bloom = math.min(g.bloom + n(p.perShot), math.max(0, max - idle))
     g.lastShot = now
-    if not IsPedInAnyVehicle(ped, false) then
-        local kick = n(p.kick) * (0.85 + math.random() * 0.3)
-        if firstPerson() then kick = kick * (tonumber(s.firstPersonKick) or 1) end
-        g.pending = g.pending + kick
-    end
     -- Gunny Debug: the aim line as it was fired, to measure where the shot landed against it.
     if GunnyDebugOn then g.shot = { from = GetGameplayCamCoord(), dir = camDir(), at = now, spread = g.set } end
 end
@@ -228,11 +203,14 @@ local function start(w)
     local class = classOf(w)
     if not class then return end
     if stock[w.hash] == nil then stock[w.hash] = GetWeaponAccuracySpread(w.hash) end
+    if stockShake[w.hash] == nil then stockShake[w.hash] = GetWeaponRecoilShakeAmplitude(w.hash) end
     local prof = settings().classes[class]
+    local kick = tonumber(prof.kick)
+    if kick then SetWeaponRecoilShakeAmplitude(w.hash, stockShake[w.hash] * math.max(0, kick)) end
     gun = {
         hash = w.hash, class = class, prof = prof, cross = crosshairOf(prof), asked = nil,
         bloom = 0, lastShot = -1e9, last = GetGameTimer(), set = -1, sent = -1,
-        pending = 0, climbed = 0, dist = PROBE_FAR, probe = nil, frame = 0, shot = nil, impact = nil,
+        dist = PROBE_FAR, probe = nil, frame = 0, shot = nil, impact = nil,
     }
     GunnyRecoilDebug.class, GunnyRecoilDebug.spread = class, 0
 end
@@ -242,6 +220,7 @@ local function stop()
     if not g then return end
     gun = nil
     if stock[g.hash] ~= nil then SetWeaponAccuracySpread(g.hash, stock[g.hash]) end
+    if stockShake[g.hash] ~= nil then SetWeaponRecoilShakeAmplitude(g.hash, stockShake[g.hash]) end
     if g.asked then Whip.core:UseCrosshair(false) end
     GunnyRecoilDebug.class = nil
 end
@@ -249,8 +228,8 @@ end
 GunnyAfterDraw(start)
 GunnyAfterHolster(stop)
 
--- Every frame while a gun is drawn (client/main.lua). Away from the aim, only a shot, the spread settling and the
--- view's kick are looked after; the spread and crosshair follow while aiming, which a shot needs first.
+-- Every frame while a gun is drawn (client/main.lua). Away from the aim, only a shot and the spread settling are looked
+-- after; the spread and crosshair follow while aiming, which a shot needs first.
 RegisterGunnyTick('recoil', function(ped, now)
     local g = gun
     if not g then return end
@@ -259,11 +238,10 @@ RegisterGunnyTick('recoil', function(ped, now)
     g.last = now
 
     local shooting = IsPedShooting(ped)
-    if shooting then onShot(g, ped, now, s) end
+    if shooting then onShot(g, now) end
     if g.bloom > 0 and now - g.lastShot > RECOVER_AFTER then
         g.bloom = math.max(0, g.bloom - n(g.prof.recovery) * dt)
     end
-    kickFrame(g, now, dt)
     if GunnyDebugOn then measure(g, ped, now) end
 
     local player = PlayerId()
@@ -298,4 +276,5 @@ end)
 AddEventHandler('onResourceStop', function(res)
     if res ~= GetCurrentResourceName() then return end
     for hash, value in pairs(stock) do SetWeaponAccuracySpread(hash, value) end
+    for hash, value in pairs(stockShake) do SetWeaponRecoilShakeAmplitude(hash, value) end
 end)
