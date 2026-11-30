@@ -24,15 +24,16 @@ Config.Recoil = {
     mode = 'advanced',
     crosshairs = true,   -- false: whip_core's dot for every gun, with the spread just the same
     -- In degrees. idle: the spread at rest. perShot: what each shot adds. max: the most it reaches.
-    -- recovery: how fast it settles back, degrees a second. kick: how far each shot lifts the view.
+    -- recovery: how fast it settles back, degrees a second.
+    -- kick: how much each shot lifts the view, on GTA's own scale, where a few hundredths is a nudge.
     -- crosshair: the one it is aimed with, any registered crosshair's name; 'dot' for whip_core's dot.
     classes = {
-        pistol  = { crosshair = 'gunny_ticks',    idle = 0.7, perShot = 0.6,  max = 3.0, recovery = 3.2, kick = 0.45 },
-        smg     = { crosshair = 'gunny_quarters', idle = 0.9, perShot = 0.3,  max = 4.0, recovery = 4.5, kick = 0.2 },
-        rifle   = { crosshair = 'gunny_ring',     idle = 0.5, perShot = 0.45, max = 4.5, recovery = 2.8, kick = 0.28 },
-        lmg     = { crosshair = 'gunny_quarters', idle = 1.2, perShot = 0.28, max = 5.5, recovery = 2.0, kick = 0.24 },
-        shotgun = { crosshair = 'gunny_brackets', idle = 2.4, perShot = 0.9,  max = 5.0, recovery = 1.8, kick = 0.9 },
-        sniper  = { crosshair = 'dot',            idle = 0,   perShot = 0,    max = 0,   recovery = 0,   kick = 1.4 },
+        pistol  = { crosshair = 'gunny_ticks',    idle = 0.35, perShot = 0.3,   max = 1.5,  recovery = 1.6,  kick = 0.022 },
+        smg     = { crosshair = 'gunny_quarters', idle = 0.45, perShot = 0.15,  max = 2.0,  recovery = 2.25, kick = 0.01 },
+        rifle   = { crosshair = 'gunny_ring',     idle = 0.25, perShot = 0.225, max = 2.25, recovery = 1.4,  kick = 0.014 },
+        lmg     = { crosshair = 'gunny_quarters', idle = 0.6,  perShot = 0.14,  max = 2.75, recovery = 1.0,  kick = 0.012 },
+        shotgun = { crosshair = 'gunny_brackets', idle = 1.2,  perShot = 0.45,  max = 2.5,  recovery = 0.9,  kick = 0.045 },
+        sniper  = { crosshair = 'dot',            idle = 0,    perShot = 0,     max = 0,    recovery = 0,    kick = 0.07 },
     },
     -- The spread is multiplied by these while they apply.
     walking = 1.5, running = 2.4, crouched = 0.75, firstPerson = 0.8, inVehicle = 1.5,

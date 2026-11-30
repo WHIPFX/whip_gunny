@@ -22,14 +22,14 @@ end
 
 -- Gunny's crosshairs, which whip_core draws: angles from straight up, clockwise; sizes in px at 1440p.
 local CROSSHAIRS = {
-    gunny_ring     = { parts = { { kind = 'ring' } }, min = 10 },
-    gunny_ticks    = { parts = { { kind = 'tick', at = 270, length = 18 }, { kind = 'tick', at = 90, length = 18 },
-                                 { kind = 'tick', at = 180, length = 18 } }, min = 12 },
+    gunny_ring     = { parts = { { kind = 'ring' } }, min = 5 },
+    gunny_ticks    = { parts = { { kind = 'tick', at = 270, length = 12 }, { kind = 'tick', at = 90, length = 12 },
+                                 { kind = 'tick', at = 180, length = 12 } }, min = 6 },
     gunny_brackets = { parts = { { kind = 'arc', from = 230, to = 310 }, { kind = 'arc', from = 50, to = 130 } },
-                       min = 22 },
+                       min = 12 },
     gunny_quarters = { parts = { { kind = 'arc', from = 15, to = 75 }, { kind = 'arc', from = 105, to = 165 },
                                  { kind = 'arc', from = 195, to = 255 }, { kind = 'arc', from = 285, to = 345 } },
-                       min = 14 },
+                       min = 7 },
 }
 
 local RECOVER_AFTER = 100     -- ms after a shot before the spread starts to settle
