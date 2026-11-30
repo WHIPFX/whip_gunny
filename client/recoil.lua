@@ -29,7 +29,7 @@ end
 local CROSSHAIRS = {
     gunny_ring     = { parts = { { kind = 'ring' } }, min = 5 },
     gunny_ticks    = { parts = { { kind = 'tick', at = 270, length = 12 }, { kind = 'tick', at = 90, length = 12 },
-                                 { kind = 'tick', at = 180, length = 12 } }, min = 6 },
+                                 { kind = 'tick', at = 180, length = 12 } }, min = 4 },
     gunny_brackets = { parts = { { kind = 'arc', from = 230, to = 310 }, { kind = 'arc', from = 50, to = 130 } },
                        min = 12 },
     gunny_quarters = { parts = { { kind = 'arc', from = 15, to = 75 }, { kind = 'arc', from = 105, to = 165 },

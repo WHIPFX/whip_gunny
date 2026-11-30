@@ -28,7 +28,7 @@ Config.Recoil = {
     -- kick: the camera's jolt on each shot, as a share of GTA's own for that gun: 1 is GTA's, 2 twice it, 0 none.
     -- crosshair: the one it is aimed with, any registered crosshair's name; 'dot' for whip_core's dot.
     classes = {
-        pistol  = { crosshair = 'gunny_ticks',    idle = 0.35, perShot = 0.3,   max = 1.5,  recovery = 1.6,  kick = 1.5 },
+        pistol  = { crosshair = 'gunny_ticks',    idle = 0.17, perShot = 0.3,   max = 1.5,  recovery = 1.6,  kick = 1.5 },
         smg     = { crosshair = 'gunny_quarters', idle = 0.45, perShot = 0.15,  max = 2.0,  recovery = 2.25, kick = 1.25 },
         rifle   = { crosshair = 'gunny_ring',     idle = 0.12, perShot = 0.11,  max = 2.25, recovery = 1.4,  kick = 1.5 },
         lmg     = { crosshair = 'gunny_quarters', idle = 0.6,  perShot = 0.14,  max = 2.75, recovery = 1.0,  kick = 1.5 },
