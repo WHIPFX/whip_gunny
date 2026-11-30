@@ -39,6 +39,9 @@ Config.Recoil = {
     walking = 1.5, running = 2.4, crouched = 0.75, firstPerson = 0.8, inVehicle = 1.5,
     -- A shotgun's spread grows with the distance to what it points at: this share of it at 3 m, all of it from 25 m.
     shotgunClose = 0.4,
+    -- How much faster the shots spread out than the crosshair opens, as GTA keeps a burst's first shots tighter than
+    -- it is told: 1 together, 2.5 two and a half times as fast. Both reach the same most, and settle back together.
+    bulletsLead = 2.5,
     -- GTA's spread number for one degree of gunny's. Gunny Debug (/w) shows how far each shot really landed off the
     -- aim line: if shots land outside the crosshair, lower this; if they never reach its edge, raise it.
     gameScale = 8.0,

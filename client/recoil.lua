@@ -7,7 +7,9 @@
 --
 -- The game takes the spread through SetWeaponAccuracySpread (FiveM's own native), for the gun in the hand. That number
 -- is the gun's for everyone on this game, NPCs too, so the gun's own goes back when it is put away and when gunny
--- stops. gameScale turns gunny's degrees into GTA's number; Gunny Debug shows how far each shot really landed.
+-- stops. gameScale turns gunny's degrees into GTA's number; Gunny Debug shows how far each shot really landed. While
+-- the spread opens, the game is told more than the crosshair shows (bulletsLead): GTA holds a burst's first shots
+-- tighter than it is told, so without it the bullets lag the crosshair.
 --
 -- The KICK is GTA's own: every gun jolts the camera on each shot and brings it back by itself. `kick` scales that jolt
 -- for the gun in the hand (SetWeaponRecoilShakeAmplitude), and its own goes back the same way the spread's does. Gunny
@@ -120,11 +122,20 @@ local function closeShare(dist, s)
     return math.max(close, math.min(1, close + (1 - close) * (dist - 3) / 22))
 end
 
-local function spreadOf(g, ped, s)
+--- How much faster the shots' spread opens than the crosshair's (bulletsLead): GTA holds a burst's first shots tighter
+--- than it is told, building up its own inaccuracy shot by shot, so the game is told more while the spread opens.
+local function lead(s)
+    return math.max(1, tonumber(s.bulletsLead) or 1)
+end
+
+--- The spread the crosshair shows, and the one the game is given: the same at rest and at the most, but the game's
+--- runs ahead while it opens and comes back to the crosshair's as it settles.
+local function spreadsOf(g, ped, s)
     local idle, max = n(g.prof.idle), n(g.prof.max)
-    local spread = math.min(idle + g.bloom, math.max(idle, max)) * situation(ped, s)
-    if g.class == 'shotgun' then spread = spread * closeShare(g.dist, s) end
-    return spread
+    local top = math.max(idle, max)
+    local m = situation(ped, s)
+    if g.class == 'shotgun' then m = m * closeShare(g.dist, s) end
+    return math.min(idle + g.bloom, top) * m, math.min(idle + g.shotBloom, top) * m
 end
 
 --- How far away the shotgun's aim is, a few times a second, by an async probe read when it is ready.
@@ -148,10 +159,11 @@ end
 -- A SHOT
 -- ============================================
 
-local function onShot(g, now)
+local function onShot(g, now, s)
     local p = g.prof
-    local idle, max = n(p.idle), n(p.max)
-    g.bloom = math.min(g.bloom + n(p.perShot), math.max(0, max - idle))
+    local room = math.max(0, n(p.max) - n(p.idle))
+    g.bloom = math.min(g.bloom + n(p.perShot), room)
+    g.shotBloom = math.min(g.shotBloom + n(p.perShot) * lead(s), room)
     g.lastShot = now
     -- Gunny Debug: the aim line as it was fired, to measure where the shot landed against it.
     if GunnyDebugOn then g.shot = { from = GetGameplayCamCoord(), dir = camDir(), at = now, spread = g.set } end
@@ -209,7 +221,7 @@ local function start(w)
     if kick then SetWeaponRecoilShakeAmplitude(w.hash, stockShake[w.hash] * math.max(0, kick)) end
     gun = {
         hash = w.hash, class = class, prof = prof, cross = crosshairOf(prof), asked = nil,
-        bloom = 0, lastShot = -1e9, last = GetGameTimer(), set = -1, sent = -1,
+        bloom = 0, shotBloom = 0, lastShot = -1e9, last = GetGameTimer(), set = -1, sent = -1,
         dist = PROBE_FAR, probe = nil, frame = 0, shot = nil, impact = nil,
     }
     GunnyRecoilDebug.class, GunnyRecoilDebug.spread = class, 0
@@ -238,19 +250,21 @@ RegisterGunnyTick('recoil', function(ped, now)
     g.last = now
 
     local shooting = IsPedShooting(ped)
-    if shooting then onShot(g, now) end
-    if g.bloom > 0 and now - g.lastShot > RECOVER_AFTER then
-        g.bloom = math.max(0, g.bloom - n(g.prof.recovery) * dt)
+    if shooting then onShot(g, now, s) end
+    if now - g.lastShot > RECOVER_AFTER then
+        local back = n(g.prof.recovery) * dt
+        if g.bloom > 0 then g.bloom = math.max(0, g.bloom - back) end
+        if g.shotBloom > g.bloom then g.shotBloom = math.max(g.bloom, g.shotBloom - back * lead(s)) end
     end
     if GunnyDebugOn then measure(g, ped, now) end
 
     local player = PlayerId()
     if not shooting and not IsPlayerFreeAiming(player) and not IsPlayerTargettingAnything(player) then return end
     if g.class == 'shotgun' then probe(g, ped) end
-    local spread = spreadOf(g, ped, s)
-    if math.abs(spread - g.set) >= SET_STEP then
-        g.set = spread
-        SetWeaponAccuracySpread(g.hash, spread * (tonumber(s.gameScale) or 1))
+    local spread, shotSpread = spreadsOf(g, ped, s)
+    if math.abs(shotSpread - g.set) >= SET_STEP then
+        g.set = shotSpread
+        SetWeaponAccuracySpread(g.hash, shotSpread * (tonumber(s.gameScale) or 1))
     end
     crosshair(g, spread)
     GunnyRecoilDebug.spread = spread
