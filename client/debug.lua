@@ -186,6 +186,35 @@ local function drawFrame(now)
         line('~g~no ammo jumps~s~')
     end
 
+    -- RECOIL (client/recoil.lua): the spread now, and how far each of the last shots landed off the aim line against
+    -- the spread it was fired at. A shot lands anywhere inside its spread, so over a dozen shots the farthest should
+    -- come close to it: well past it, Config.Recoil.gameScale is too high; never near, too low.
+    y = y + lh * 0.4
+    local rd = GunnyRecoilDebug   -- client/recoil.lua
+    if rd.class then
+        line(('~y~RECOIL~s~  %s   spread ~c~%.2f deg~s~'):format(rd.class, rd.spread))
+        local landed, most = {}, nil
+        for _, st in ipairs(rd.strays) do
+            landed[#landed + 1] = ('%.2f/%.2f'):format(st.angle, st.spread)
+            if st.spread > 0.05 then
+                local ratio = st.angle / st.spread
+                if not most or ratio > most then most = ratio end
+            end
+        end
+        if #landed > 0 then
+            line('  landed / spread  ' .. table.concat(landed, '  '), 0.28)
+            if most then
+                local scale = tonumber(Config.Recoil and Config.Recoil.gameScale) or 1
+                line(('  farthest ~c~%.2f~s~ of its spread: gameScale %.2f, these shots suggest ~c~%.2f~s~')
+                    :format(most, scale, scale / math.max(most, 0.01)), 0.28)
+            end
+        else
+            line('  ~w~fire at a wall 10 m or more away to measure~s~', 0.28)
+        end
+    else
+        line('~y~RECOIL~s~  ~w~GTA\'s own aim (pinpoint, or a gun it leaves alone)~s~', 0.28)
+    end
+
     y = y + lh * 0.4
     local pollAge = invPolledAt > 0 and math.floor((now - invPolledAt) / 1000) or -1
     line(('~y~INVENTORY~s~ ~w~(polled, %s)~s~'):format(pollAge >= 0 and (pollAge .. 's ago') or 'never'), 0.28)
@@ -214,7 +243,7 @@ end
 Whip.register(function()
     local ok, why = exports.whip_core:RegisterDebugTool('gunny', {
         label    = 'Gunny Debug',
-        desc     = 'The drawn weapon\'s rounds as the game, gunny and the server count them, the shots sent and confirmed, and the magazines carried. Also prints gunny\'s debug lines.',
+        desc     = 'The drawn weapon\'s rounds as the game, gunny and the server count them, the shots sent and confirmed, how far its shots land against their spread, and the magazines carried. Also prints gunny\'s debug lines.',
         onToggle = setOverlay,
     })
     if not ok then print('[GUNNY] no Gunny Debug in /w: ' .. tostring(why)) end

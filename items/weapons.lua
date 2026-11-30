@@ -14,6 +14,9 @@
 --   magless = true
 --   internalCapacity             the rounds it holds, loaded straight in
 --   loopedReload = true          loaded a shell at a time (needs UseLoopedReloadAnim in its weapon meta, and reload_loop clips)
+-- Any gun may also have:
+--   recoil                       which of Config.Recoil's classes it shoots as ('pistol', 'smg', 'rifle', 'lmg',
+--                                'shotgun', 'sniper'), when GTA's group for it is not right; false: GTA's own aim
 -- The other kinds:
 --   melee = true                 swung: no ammunition, magazine, reload or attachments
 --   fuelCan = true               the jerry can: its ammunition is the fuel in it (metadata `fuel`, 0-100%), and

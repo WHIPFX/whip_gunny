@@ -50,6 +50,7 @@ client_scripts {
     'client/weapons.lua',
     'client/reload.lua',
     'client/shooting.lua',
+    'client/recoil.lua',        -- where a shot lands, the view's kick, and the crosshair (Config.Recoil)
     'client/throwables.lua',
     'client/vehicle.lua',       -- shooting from a seat: automatic reloads, RB on a controller
     'client/magazines.lua',     -- loading and unloading, and the magazine in a loading player's hands
