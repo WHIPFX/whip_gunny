@@ -41,5 +41,5 @@ Config.Recoil = {
     shotgunClose = 0.4,
     -- GTA's spread number for one degree of gunny's. Gunny Debug (/w) shows how far each shot really landed off the
     -- aim line: if shots land outside the crosshair, lower this; if they never reach its edge, raise it.
-    gameScale = 1.0,
+    gameScale = 8.0,
 }
