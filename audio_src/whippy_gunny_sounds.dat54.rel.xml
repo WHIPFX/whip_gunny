@@ -8,7 +8,7 @@
 
   mag_seat_sp   plays the mag_seat recording from the bank audiodirectory/whippy_gunny.
                 Header Flags say which fields follow (a bit each): 0x0000802C =
-                  Volume (bit 2)           in hundredths of a dB: -300 is -3 dB (Josh, after hearing -9)
+                  Volume (bit 2)           in hundredths of a dB: -300 is -3 dB (-9 dB was too quiet)
                   VolumeVariance (bit 3)   +/- hundredths of a dB per play: 150 is +/- 1.5 dB
                   PitchVariance (bit 5)    +/- cents per play: 70 is about +/- 4%
                   Category (bit 15)        the game's "scripted" mix group
