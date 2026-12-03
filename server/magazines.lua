@@ -142,7 +142,8 @@ local function runLoad(source, magAddr)
     end
     local toLoad = math.min(count, now.toLoad)
 
-    local removed = exports.whip_core:RemoveItem(source, now.ammoItem, toLoad, nil, { reason = 'loaded into a magazine' })
+    -- ({} = any stack: a nil there is dropped on its way to whip_core on FiveM Enhanced, and the reason with it.)
+    local removed = exports.whip_core:RemoveItem(source, now.ammoItem, toLoad, {}, { reason = 'loaded into a magazine' })
     if not removed then
         exports.whip_core:NotifyPlayer(source, 'Failed to load bullets', 'error')
         return false, 'Failed to load bullets'
