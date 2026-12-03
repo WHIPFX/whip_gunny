@@ -115,8 +115,8 @@ function(source, _, weapon)
     local toLoad = math.min(room, have)
 
     -- Take before give: the rounds out of the pockets, then into the gun; given back if the gun cannot record them.
-    -- ({} = any stack: a nil there is dropped on its way to whip_core on FiveM Enhanced, and the reason with it.)
-    if not exports.whip_core:RemoveItem(source, ammoItemName, toLoad, {}, { reason = 'loaded into a weapon' }) then
+    -- (false = any stack: a nil there would lose the reason after it on FiveM Enhanced.)
+    if not exports.whip_core:RemoveItem(source, ammoItemName, toLoad, false, { reason = 'loaded into a weapon' }) then
         return false, 'Could not take the rounds, try again'
     end
     meta.ammo = currentAmmo + toLoad
@@ -200,7 +200,7 @@ RegisterGunnyEvent('whip_gunny:server:loopedReloadEnded', {
     local space = weaponConfig.internalCapacity - ((sd.metadata or {}).ammo or 0)
     local have = exports.whip_core:GetItemCount(source, r.ammoItem) or 0
     local take = math.max(0, math.min(loaded, space, have))
-    if take > 0 and not exports.whip_core:RemoveItem(source, r.ammoItem, take, {}, { reason = 'loaded into a weapon' }) then
+    if take > 0 and not exports.whip_core:RemoveItem(source, r.ammoItem, take, false, { reason = 'loaded into a weapon' }) then
         take = 0
     end
 
