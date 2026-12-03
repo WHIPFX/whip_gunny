@@ -259,7 +259,7 @@ function GunnyUnloadMagazine(source, magAddr, count)
 
     -- Into their pockets or not at all: `noDrop` makes AddItem refuse when the rounds do not fit. Through Whip.core:
     -- the magazine is already lowered, so an answer must come even if whip_core stops meanwhile.
-    local added = Whip.core:AddItem(source, caliber.ammoItem, toUnload, nil,
+    local added = Whip.core:AddItem(source, caliber.ammoItem, toUnload, false,
         { reason = 'unloaded from a magazine', noDrop = true })
     if not added then
         -- No room: the rounds go back into the magazine, if it is still the one lowered (AddItem can wait), onto

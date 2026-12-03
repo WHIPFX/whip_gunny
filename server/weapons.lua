@@ -164,7 +164,7 @@ function(source, _, weapon)
             if exports.whip_core:SetItemMetadata(weapon.addr, meta) then
                 -- Through Whip.core: the gun is lowered and the rounds in nobody's pockets until they land.
                 local ammoItem = Config.GetAmmoItemForWeapon(slotData.item)
-                local back = ammoItem and Whip.core:AddItem(source, ammoItem, held - cap, nil,
+                local back = ammoItem and Whip.core:AddItem(source, ammoItem, held - cap, false,
                     'more than the gun holds now')
                 if not back then
                     -- Nowhere to put them: left in the gun rather than lost, if it is still the gun lowered (AddItem

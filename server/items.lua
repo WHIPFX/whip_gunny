@@ -292,7 +292,7 @@ exports('GiveWeapon', function(source, weaponName, overrides, reason)
 
     if Config.IsThrowable(weaponConfig) then
         local amount = math.max(1, math.floor(tonumber(overrides.amount) or 1))
-        local where, err = Whip.core:AddItem(source, weaponName, amount, nil, reason)
+        local where, err = Whip.core:AddItem(source, weaponName, amount, false, reason)
         if not where then return false, err end
         return true, where
     end
