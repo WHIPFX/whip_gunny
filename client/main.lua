@@ -64,7 +64,9 @@ end
 ---@return boolean
 function GunnyLoadModel(model)
     if HasModelLoaded(model) then return true end
-    if type(Whip.core:LoadModel(model, 5000)) == 'number' then return true end
+    -- The second pair of brackets matters: a model that did not load answers with no value at all, not even nil, and
+    -- type() throws on that. In brackets it is nil.
+    if type((Whip.core:LoadModel(model, 5000))) == 'number' then return true end
     print('[GUNNY] WARNING: a model did not load: ' .. tostring(model))
     return false
 end
